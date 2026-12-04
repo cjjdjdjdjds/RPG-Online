@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Users, X, Copy, LogOut } from 'lucide-react';
+import { Users, X, Copy, LogOut } from 'lucide-react';
 import { ClanInfo } from '../../shared/types';
 
 interface ClanModalProps {
@@ -32,66 +32,56 @@ export const ClanModal: React.FC<ClanModalProps> = ({
   return (
     <div
       data-ui-panel="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-black/65 p-3"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="w-full max-w-md overflow-hidden rounded-xl border border-[#424852] bg-[#22262c] p-4 text-stone-100 shadow-2xl">
+        <div className="mb-3 flex items-center justify-between border-b border-[#343942] pb-2">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-sky-400" />
-            <h2 className="text-lg font-extrabold text-white">Клан и Доступ к Базе</h2>
+            <Users className="h-4 w-4 text-stone-300" />
+            <h2 className="text-base font-bold">Клан и доступ к дому</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg bg-[#2b3038] p-1 text-stone-300 hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {clan ? (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-sky-500/30 bg-sky-950/30 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs font-black text-amber-300">
-                    [{clan.tag}]
-                  </span>
-                  <h3 className="mt-1 text-xl font-bold text-white">{clan.name}</h3>
-                </div>
-                <Shield className="h-8 w-8 text-sky-400" />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between rounded-lg border border-[#3a404a] bg-[#1b1e23] p-3">
+              <div>
+                <div className="text-xs text-[#d4b483]">[{clan.tag}]</div>
+                <div className="text-base font-bold text-white">{clan.name}</div>
               </div>
-
-              <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-950/70 px-3 py-2">
-                <div>
-                  <div className="text-[11px] text-slate-400">Код приглашения друзей:</div>
-                  <div className="font-mono text-base font-black tracking-widest text-emerald-400">
-                    {clan.inviteCode}
-                  </div>
-                </div>
+              <div className="text-right">
+                <div className="text-[10px] text-stone-400">Код для друзей:</div>
                 <button
                   type="button"
                   onClick={copyInvite}
-                  className="flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                  className="mt-0.5 inline-flex items-center gap-1 rounded bg-[#2c323b] px-2 py-1 font-mono text-xs font-bold text-stone-100 hover:bg-[#373f4a]"
                 >
-                  <Copy className="h-3.5 w-3.5" />
-                  {copied ? 'Скопировано!' : 'Копировать'}
+                  <span>{clan.inviteCode}</span>
+                  <Copy className="h-3 w-3" />
+                  {copied && <span className="text-[10px] text-[#8fc796]">ОК</span>}
                 </button>
               </div>
             </div>
 
-            <div>
-              <div className="mb-1.5 text-xs font-bold uppercase text-slate-400">
-                Участники ({clan.memberNames.length}) — общие двери, сундуки и Тотем Привата:
+            <div className="rounded-lg border border-[#383e47] bg-[#1b1e23] p-2.5">
+              <div className="mb-1 text-[11px] text-stone-400">
+                Участники ({clan.memberNames.length}):
               </div>
-              <div className="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
-                {clan.memberNames.map((m, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-sm text-slate-200">
-                    <span>👤 {m}</span>
-                    {idx === 0 && (
-                      <span className="text-[11px] font-bold text-amber-400">Лидер</span>
-                    )}
-                  </div>
+              <div className="flex flex-wrap gap-1.5">
+                {clan.memberNames.slice(0, 8).map((m, idx) => (
+                  <span
+                    key={idx}
+                    className="rounded bg-[#292e36] px-2 py-0.5 text-xs text-stone-200"
+                  >
+                    {m}
+                  </span>
                 ))}
               </div>
             </div>
@@ -99,64 +89,63 @@ export const ClanModal: React.FC<ClanModalProps> = ({
             <button
               type="button"
               onClick={onLeave}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/40 py-2.5 text-sm font-bold text-rose-300 hover:bg-rose-900/50"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#7c3a3a] py-2 text-xs font-bold text-white hover:bg-[#944646]"
             >
-              <LogOut className="h-4 w-4" />
-              Покинуть клан
+              <LogOut className="h-3.5 w-3.5" />
+              Выйти из клана
             </button>
           </div>
         ) : (
-          <div className="space-y-5">
-            <p className="text-xs text-slate-400">
-              Соклановцы не наносят друг другу урон в PvP, могут вместе открывать запертые двери, пользоваться сундуками и строить внутри вашего{' '}
-              <span className="font-semibold text-amber-300">Тотема Привата</span>!
+          <div className="space-y-3">
+            <p className="text-xs text-stone-400">
+              Участники одного клана могут вместе открывать двери, сундуки и строить внутри общего Тотема Привата.
             </p>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-xs font-bold uppercase text-amber-400">Создать новый клан</div>
+            <div className="space-y-2 rounded-lg border border-[#383e47] bg-[#1b1e23] p-3">
+              <div className="text-xs font-bold text-stone-200">Создать клан</div>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={tag}
                   onChange={(e) => setTag(e.target.value.toUpperCase().slice(0, 4))}
-                  placeholder="ТЕГ (4 симв.)"
-                  className="w-28 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold uppercase text-white focus:border-amber-400 focus:outline-none"
+                  placeholder="ТЕГ"
+                  className="w-20 rounded border border-[#3d434d] bg-[#242830] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-stone-400 focus:outline-none"
                 />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value.slice(0, 20))}
                   placeholder="Название клана"
-                  className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="flex-1 rounded border border-[#3d434d] bg-[#242830] px-2.5 py-1.5 text-xs text-white focus:border-stone-400 focus:outline-none"
                 />
               </div>
               <button
                 type="button"
                 disabled={!name.trim() || !tag.trim()}
                 onClick={() => onCreate(name, tag)}
-                className="w-full rounded-lg bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
+                className="w-full rounded-lg bg-[#467a4d] py-2 text-xs font-bold text-white hover:bg-[#528c5a] disabled:opacity-40"
               >
-                Основать клан
+                Создать
               </button>
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-xs font-bold uppercase text-sky-400">Вступить по коду друга</div>
+            <div className="space-y-2 rounded-lg border border-[#383e47] bg-[#1b1e23] p-3">
+              <div className="text-xs font-bold text-stone-200">Вступить по коду</div>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 8))}
-                  placeholder="Код (напр. K7X9P)"
-                  className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs uppercase text-white focus:border-sky-400 focus:outline-none"
+                  placeholder="Код клана"
+                  className="flex-1 rounded border border-[#3d434d] bg-[#242830] px-2.5 py-1.5 font-mono text-xs uppercase text-white focus:border-stone-400 focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={!code.trim()}
                   onClick={() => onJoin(code)}
-                  className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+                  className="rounded-lg bg-[#4b6b8a] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#597d9e] disabled:opacity-40"
                 >
-                  Вступить
+                  Войти
                 </button>
               </div>
             </div>

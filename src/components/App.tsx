@@ -50,7 +50,6 @@ export const App: React.FC = () => {
   const clientRef = useRef<GameClient | null>(null);
   const inputMgrRef = useRef<InputManager | null>(null);
 
-  // Initialize global auto-detecting InputManager once
   if (!inputMgrRef.current && typeof window !== 'undefined') {
     inputMgrRef.current = new InputManager({
       onModeChanged: (m) => setInputMode(m),
@@ -79,7 +78,6 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Auto-open Craft/Chest modal when server reports openChest!
   useEffect(() => {
     if (snapshot?.openChest && activeModal === null) {
       setActiveModal('craft');
@@ -92,7 +90,6 @@ export const App: React.FC = () => {
     }
   }, [activeModal]);
 
-  // Sync active hotbar slot from InputManager (wheel / digits / gamepad LB-RB)
   useEffect(() => {
     if (!inGame) return;
     const t = setInterval(() => {
@@ -182,24 +179,20 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden touch-none bg-[#080c14]">
-      {/* Fullscreen 2D World Canvas */}
+    <div className="relative h-screen w-screen overflow-hidden touch-none bg-[#1c201e]">
       <canvas ref={canvasRef} className="block h-full w-full cursor-crosshair" />
 
-      {/* Connecting / Reconnecting Banner */}
       {!snapshot && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 text-white">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
-          <p className="mt-4 text-sm font-bold text-slate-200">
-            {connStatus === 'disconnected'
-              ? 'Соединение потеряно. Возврат или переподключение...'
-              : 'Загрузка мира CMP...'}
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#191c20] text-stone-100">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-stone-400 border-t-transparent" />
+          <p className="mt-3 text-sm font-semibold text-stone-300">
+            {connStatus === 'disconnected' ? 'Соединение закрыто' : 'Вход в мир...'}
           </p>
           {connStatus === 'disconnected' && (
             <button
               type="button"
               onClick={exitToMenu}
-              className="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950"
+              className="mt-3 rounded-lg bg-[#467a4d] px-4 py-2 text-xs font-bold text-white"
             >
               В главное меню
             </button>
@@ -228,7 +221,6 @@ export const App: React.FC = () => {
             onOpenSettings={() => setActiveModal('settings')}
           />
 
-          {/* Mobile Touch Twin-Stick HUD (auto-activated on touch or manual override!) */}
           {inputMode === 'touch' && activeModal === null && (
             <TouchControls
               input={inputMgrRef.current!}
@@ -240,7 +232,6 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* Real-Time Chat */}
           <ChatBox
             messages={chatMessages}
             hasClan={Boolean(snapshot.clan)}
@@ -249,7 +240,6 @@ export const App: React.FC = () => {
             onSend={(ch, txt) => clientRef.current?.sendChat(ch, txt)}
           />
 
-          {/* Crafting / Inventory / Equipment / Chest Modal */}
           {(activeModal === 'craft' || activeModal === 'build') && (
             <CraftingModal
               snapshot={snapshot}
@@ -264,7 +254,6 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* World Map Modal */}
           {activeModal === 'map' && (
             <WorldMapModal
               snapshot={snapshot}
@@ -273,7 +262,6 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* Clan & Base Access Modal */}
           {activeModal === 'clan' && (
             <ClanModal
               clan={snapshot.clan}
@@ -284,46 +272,44 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* Settings / Input Mode / Pause Modal */}
           {activeModal === 'settings' && (
             <div
               data-ui-panel="true"
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/65 p-3"
             >
-              <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-white">Настройки CMP</h2>
+              <div className="w-full max-w-sm space-y-3 overflow-hidden rounded-xl border border-[#424852] bg-[#22262c] p-4 text-stone-100 shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#343942] pb-2">
+                  <h2 className="text-base font-bold">Меню и настройки</h2>
                   <button
                     type="button"
                     onClick={() => setActiveModal(null)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    className="rounded-lg bg-[#2b3038] p-1 text-stone-300 hover:text-white"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                {/* Input Mode Selection (Auto-Detect by default!) */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase text-slate-400">
-                    Режим управления (по умолчанию Автоопределение)
+                  <label className="mb-1.5 block text-xs font-semibold text-stone-300">
+                    Управление
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
-                        { id: 'auto', label: '✨ Автоопределение' },
-                        { id: 'keyboard', label: '⌨️ Клавиатура + Мышь' },
-                        { id: 'gamepad', label: '🎮 Геймпад' },
-                        { id: 'touch', label: '📱 Мобильное (Тач)' },
+                        { id: 'auto', label: 'Авто' },
+                        { id: 'keyboard', label: 'Клавиатура' },
+                        { id: 'gamepad', label: 'Геймпад' },
+                        { id: 'touch', label: 'Сенсор' },
                       ] as const
                     ).map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => handleInputPrefChange(opt.id)}
-                        className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                           inputPref === opt.id
-                            ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                            : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+                            ? 'border-[#b5834e] bg-[#3a3128] text-white'
+                            : 'border-[#343a44] bg-[#1b1e23] text-stone-300 hover:border-stone-500'
                         }`}
                       >
                         {opt.label}
@@ -332,20 +318,19 @@ export const App: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Sound Toggle */}
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-slate-600"
+                  className="flex w-full items-center justify-between rounded-lg border border-[#343a44] bg-[#1b1e23] px-3 py-2.5 text-xs font-semibold text-stone-200"
                 >
-                  <span>Звуковые эффекты (PvP, Тотем, Взрывы)</span>
+                  <span>Звук</span>
                   {muted ? (
-                    <span className="flex items-center gap-1 text-rose-400">
-                      <VolumeX className="h-4 w-4" /> Выкл
+                    <span className="flex items-center gap-1 text-[#d47d7d]">
+                      <VolumeX className="h-4 w-4" /> Выключен
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-emerald-400">
-                      <Volume2 className="h-4 w-4" /> Вкл
+                    <span className="flex items-center gap-1 text-[#8fc796]">
+                      <Volume2 className="h-4 w-4" /> Включён
                     </span>
                   )}
                 </button>
@@ -357,20 +342,20 @@ export const App: React.FC = () => {
                       clientRef.current?.resetSingleplayerSave(playerName || 'Выживший', playerSkin);
                       setActiveModal(null);
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-sky-950/40 py-2.5 text-xs font-bold text-sky-300 hover:bg-sky-900/50"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#4a525e] bg-[#2a3038] py-2 text-xs font-semibold text-stone-200 hover:bg-[#343b45]"
                   >
-                    <RotateCcw className="h-4 w-4" />
-                    Пересоздать одиночный мир с нуля
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Создать новый мир
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={exitToMenu}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 py-3 text-sm font-extrabold text-white hover:bg-rose-500"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#7c3a3a] py-2.5 text-xs font-bold text-white hover:bg-[#944646]"
                 >
                   <LogOut className="h-4 w-4" />
-                  Сохранить и выйти в Главное Меню
+                  Выйти в главное меню
                 </button>
               </div>
             </div>

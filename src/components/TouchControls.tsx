@@ -27,7 +27,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
   const [rightKnob, setRightKnob] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [shieldActive, setShieldActive] = useState(false);
 
-  const maxRadius = 46;
+  const maxRadius = 42;
 
   const handleLeftStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -123,44 +123,38 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 select-none" data-ui-panel="true">
-      {/* Left Movement Joystick */}
+    <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden select-none" data-ui-panel="true">
+      {/* Left Movement Stick */}
       <div
-        className="pointer-events-auto absolute bottom-24 left-5 flex h-32 w-32 items-center justify-center rounded-full border-2 border-slate-400/35 bg-slate-900/45 backdrop-blur-sm"
+        className="pointer-events-auto absolute bottom-20 left-4 flex h-28 w-28 items-center justify-center rounded-full border border-stone-400/40 bg-stone-900/50"
         onTouchStart={handleLeftStart}
         onTouchMove={handleLeftMove}
         onTouchEnd={handleLeftEnd}
         onTouchCancel={handleLeftEnd}
       >
         <div
-          className="h-14 w-14 rounded-full border border-amber-300/70 bg-amber-500/70 shadow-lg"
+          className="h-12 w-12 rounded-full border border-stone-300/70 bg-stone-300/45"
           style={{ transform: `translate(${leftKnob.x}px, ${leftKnob.y}px)` }}
         />
-        <span className="pointer-events-none absolute -top-5 text-[10px] font-bold uppercase tracking-wider text-slate-300/80">
-          Движение
-        </span>
       </div>
 
-      {/* Right Aim & Attack Twin-Stick */}
+      {/* Right Aim & Attack Stick */}
       <div
-        className="pointer-events-auto absolute bottom-24 right-6 flex h-32 w-32 items-center justify-center rounded-full border-2 border-rose-400/45 bg-slate-900/45 backdrop-blur-sm"
+        className="pointer-events-auto absolute bottom-20 right-5 flex h-28 w-28 items-center justify-center rounded-full border border-stone-400/45 bg-stone-900/50"
         onTouchStart={handleRightStart}
         onTouchMove={handleRightMove}
         onTouchEnd={handleRightEnd}
         onTouchCancel={handleRightEnd}
       >
         <div
-          className="flex h-16 w-16 items-center justify-center rounded-full border border-rose-200/80 bg-rose-600/80 text-xl shadow-lg"
+          className="flex h-13 w-13 items-center justify-center rounded-full border border-stone-200/70 bg-[#8f4949]/85 p-3 text-base text-white"
           style={{ transform: `translate(${rightKnob.x}px, ${rightKnob.y}px)` }}
         >
           ⚔️
         </div>
-        <span className="pointer-events-none absolute -top-5 text-[10px] font-bold uppercase tracking-wider text-rose-200/90">
-          Удар / Прицел
-        </span>
       </div>
 
-      {/* Surrounding Action Buttons (Shield, Elytra/Dash, Interact, Swap Offhand) */}
+      {/* Clean Matte Action Buttons */}
       <button
         type="button"
         onTouchStart={(e) => {
@@ -178,14 +172,14 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           setShieldActive(next);
           input.touchShieldHeld = next;
         }}
-        className={`pointer-events-auto absolute bottom-28 right-44 flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 shadow-lg transition ${
+        className={`pointer-events-auto absolute bottom-24 right-36 flex h-12 w-12 flex-col items-center justify-center rounded-full border text-stone-100 ${
           shieldActive
-            ? 'border-sky-300 bg-sky-500/80 text-white'
-            : 'border-slate-500/50 bg-slate-900/70 text-slate-100'
+            ? 'border-stone-200 bg-[#4b6b8a]'
+            : 'border-stone-500/60 bg-stone-900/75'
         }`}
       >
-        <span className="text-lg leading-none">🛡️</span>
-        <span className="text-[9px] font-bold">ЩИТ</span>
+        <span className="text-sm leading-none">🛡️</span>
+        <span className="text-[8px] font-bold">ЩИТ</span>
       </button>
 
       <button
@@ -195,10 +189,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           onSpace();
         }}
         onClick={onSpace}
-        className="pointer-events-auto absolute bottom-44 right-36 flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-cyan-400/60 bg-cyan-950/80 text-cyan-100 shadow-lg active:scale-95"
+        className="pointer-events-auto absolute bottom-40 right-32 flex h-12 w-12 flex-col items-center justify-center rounded-full border border-stone-500/60 bg-stone-900/75 text-stone-100 active:scale-95"
       >
-        <span className="text-lg leading-none">{hasElytra ? (isFlying ? '🎆' : '🪽') : '💨'}</span>
-        <span className="text-[9px] font-bold">{hasElytra ? (isFlying ? 'БУСТ' : 'ВЗЛЁТ') : 'РЫВОК'}</span>
+        <span className="text-sm leading-none">{hasElytra ? (isFlying ? '🎆' : '🪽') : '💨'}</span>
+        <span className="text-[8px] font-bold">{hasElytra ? 'ПОЛЁТ' : 'РЫВОК'}</span>
       </button>
 
       <button
@@ -208,10 +202,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           onInteract();
         }}
         onClick={onInteract}
-        className="pointer-events-auto absolute bottom-60 right-20 flex h-13 w-13 flex-col items-center justify-center rounded-full border-2 border-amber-400/60 bg-amber-950/80 px-3 py-2 text-amber-100 shadow-lg active:scale-95"
+        className="pointer-events-auto absolute bottom-52 right-18 right-20 flex h-11 w-11 flex-col items-center justify-center rounded-full border border-stone-500/60 bg-stone-900/75 text-stone-100 active:scale-95"
       >
-        <span className="text-base leading-none">✋</span>
-        <span className="text-[9px] font-bold">ОТКР</span>
+        <span className="text-sm leading-none">✋</span>
+        <span className="text-[8px] font-bold">ОТКР</span>
       </button>
 
       <button
@@ -221,10 +215,10 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           onSwapOffhand();
         }}
         onClick={onSwapOffhand}
-        className="pointer-events-auto absolute bottom-60 right-4 flex h-13 w-13 flex-col items-center justify-center rounded-full border-2 border-yellow-400/60 bg-slate-900/80 px-3 py-2 text-yellow-200 shadow-lg active:scale-95"
+        className="pointer-events-auto absolute bottom-52 right-4 flex h-11 w-11 flex-col items-center justify-center rounded-full border border-stone-500/60 bg-stone-900/75 text-stone-100 active:scale-95"
       >
-        <span className="text-base leading-none">🗿</span>
-        <span className="text-[9px] font-bold">РУКА</span>
+        <span className="text-sm leading-none">🗿</span>
+        <span className="text-[8px] font-bold">РУКА</span>
       </button>
     </div>
   );

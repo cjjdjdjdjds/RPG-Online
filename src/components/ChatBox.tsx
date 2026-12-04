@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { MessageSquare, Send, Minimize2 } from 'lucide-react';
 import { ChatMessage } from '../../shared/types';
 
@@ -20,13 +20,6 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   const [collapsed, setCollapsed] = useState(isTouch);
   const [channel, setChannel] = useState<'global' | 'clan'>('global');
   const [draft, setDraft] = useState('');
-  const listRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
-    }
-  }, [messages, collapsed]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,83 +38,70 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         type="button"
         data-ui-panel="true"
         onClick={() => setCollapsed(false)}
-        className="fixed bottom-24 left-3 z-30 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/85 px-3 py-2 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md hover:border-amber-400/60 md:bottom-4"
+        className="fixed bottom-20 left-2.5 z-30 flex items-center gap-1.5 rounded-lg border border-[#3d434d] bg-[#20242a]/90 px-2.5 py-1.5 text-xs font-semibold text-stone-200 shadow md:bottom-3"
       >
-        <MessageSquare className="h-4 w-4 text-amber-400" />
-        <span>Чат ({messages.length})</span>
+        <MessageSquare className="h-3.5 w-3.5 text-stone-300" />
+        <span>Чат</span>
       </button>
     );
   }
 
+  const visibleMessages = messages.slice(-5);
+
   return (
     <div
       data-ui-panel="true"
-      className="fixed bottom-24 left-3 z-30 flex w-72 flex-col rounded-2xl border border-slate-700/75 bg-slate-950/80 shadow-2xl backdrop-blur-md sm:w-80 md:bottom-4"
+      className="fixed bottom-20 left-2.5 z-30 flex w-64 flex-col overflow-hidden rounded-xl border border-[#3d434d] bg-[#20242a]/92 shadow-xl sm:w-72 md:bottom-3"
     >
-      <div className="flex items-center justify-between border-b border-slate-800/80 px-3 py-1.5">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between border-b border-[#323740] px-2.5 py-1">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setChannel('global')}
-            className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition ${
-              channel === 'global'
-                ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-400 hover:text-slate-200'
+            className={`rounded px-2 py-0.5 text-[10px] font-bold ${
+              channel === 'global' ? 'bg-[#467a4d] text-white' : 'text-stone-400 hover:text-stone-200'
             }`}
           >
-            МИР
+            Общий
           </button>
           {hasClan && (
             <button
               type="button"
               onClick={() => setChannel('clan')}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition ${
-                channel === 'clan'
-                  ? 'bg-sky-500 text-slate-950'
-                  : 'text-slate-400 hover:text-slate-200'
+              className={`rounded px-2 py-0.5 text-[10px] font-bold ${
+                channel === 'clan' ? 'bg-[#4b6b8a] text-white' : 'text-stone-400 hover:text-stone-200'
               }`}
             >
-              КЛАН
+              Клан
             </button>
           )}
         </div>
         <button
           type="button"
           onClick={() => setCollapsed(true)}
-          className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-          title="Свернуть чат"
+          className="rounded p-0.5 text-stone-400 hover:text-white"
         >
           <Minimize2 className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div
-        ref={listRef}
-        className="max-h-36 min-h-[96px] space-y-1 overflow-y-auto px-3 py-2 text-xs"
-      >
-        {messages.length === 0 ? (
-          <div className="text-slate-500">Сообщений пока нет. Нажмите Enter, чтобы написать!</div>
+      <div className="space-y-1 overflow-hidden px-2.5 py-1.5 text-[11px]">
+        {visibleMessages.length === 0 ? (
+          <div className="text-stone-500">Чат пуст</div>
         ) : (
-          messages.map((m) => (
-            <div key={m.id} className="leading-snug break-words">
+          visibleMessages.map((m) => (
+            <div key={m.id} className="truncate leading-tight">
               {m.channel === 'raid' ? (
-                <span className="font-bold text-rose-400">{m.text}</span>
+                <span className="font-bold text-[#e08282]">{m.text}</span>
               ) : m.channel === 'kill' ? (
-                <span className="font-semibold text-amber-300">{m.text}</span>
+                <span className="text-[#d4b483]">{m.text}</span>
               ) : m.channel === 'system' ? (
-                <span className="text-emerald-300/90">{m.text}</span>
+                <span className="text-stone-400">{m.text}</span>
               ) : (
                 <>
-                  {m.channel === 'clan' && (
-                    <span className="mr-1 rounded bg-sky-500/20 px-1 text-[10px] font-bold text-sky-300">
-                      КЛАН
-                    </span>
-                  )}
-                  {m.clanTag && (
-                    <span className="mr-1 font-bold text-amber-400">[{m.clanTag}]</span>
-                  )}
-                  <span className="font-bold text-slate-200">{m.senderName}: </span>
-                  <span className="text-slate-300">{m.text}</span>
+                  {m.clanTag && <span className="mr-1 font-bold text-[#d4b483]">[{m.clanTag}]</span>}
+                  <span className="font-bold text-stone-200">{m.senderName}: </span>
+                  <span className="text-stone-300">{m.text}</span>
                 </>
               )}
             </div>
@@ -129,21 +109,21 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={submit} className="flex items-center gap-1.5 border-t border-slate-800/80 p-2">
+      <form onSubmit={submit} className="flex items-center gap-1 border-t border-[#323740] p-1.5">
         <input
           ref={inputRef}
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={channel === 'clan' ? 'Сообщение клану...' : 'Написать в чат [Enter]...'}
-          maxLength={200}
-          className="flex-1 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+          placeholder="Сообщение..."
+          maxLength={160}
+          className="flex-1 rounded border border-[#3d434d] bg-[#171a1f] px-2 py-1 text-xs text-stone-100 placeholder-stone-500 focus:border-stone-400 focus:outline-none"
         />
         <button
           type="submit"
-          className="flex h-7 w-8 items-center justify-center rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400"
+          className="flex h-6 w-7 items-center justify-center rounded bg-[#467a4d] text-white hover:bg-[#528c5a]"
         >
-          <Send className="h-3.5 w-3.5" />
+          <Send className="h-3 w-3" />
         </button>
       </form>
     </div>
