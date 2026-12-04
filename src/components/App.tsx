@@ -182,7 +182,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#080c14]">
+    <div className="relative h-screen w-screen overflow-hidden touch-none bg-[#080c14]">
       {/* Fullscreen 2D World Canvas */}
       <canvas ref={canvasRef} className="block h-full w-full cursor-crosshair" />
 
