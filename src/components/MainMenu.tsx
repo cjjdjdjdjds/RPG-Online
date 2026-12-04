@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   Compass,
-  Database,
   Gamepad2,
   Globe,
   HelpCircle,
@@ -82,7 +81,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       : '⌨️ Автоопределено: Клавиатура + Мышь';
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-y-auto bg-[#070b14] p-4 text-slate-100">
+    <div className="relative h-screen w-full overflow-y-auto overscroll-contain touch-pan-y bg-[#070b14] px-4 py-6 text-slate-100 sm:py-10">
       {/* Atmospheric Radial Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-amber-500/15 blur-[120px]" />
@@ -90,7 +89,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-slate-800/90 bg-slate-950/85 p-5 shadow-2xl backdrop-blur-xl sm:p-8">
+      <div className="relative z-10 mx-auto my-auto w-full max-w-4xl rounded-3xl border border-slate-800/90 bg-slate-950/85 p-5 shadow-2xl backdrop-blur-xl sm:p-8">
         {/* Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
           <div>
@@ -105,15 +104,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </p>
           </div>
 
-          {/* Live Server & DB Badges */}
+          {/* Live Server Badges */}
           <div className="flex flex-col items-end gap-1.5 text-xs">
             <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 font-bold text-emerald-300">
               <Users className="h-4 w-4" />
               <span>Игроков онлайн: {status ? status.onlineCount : '—'}</span>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] text-slate-300">
-              <Database className="h-3.5 w-3.5 text-sky-400" />
-              <span>{status?.db?.providerLabel || 'Turso libSQL Ready'}</span>
             </div>
             <div className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] text-amber-300">
               <Gamepad2 className="h-3.5 w-3.5" />
@@ -219,7 +214,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       <span>Мультиплеер Онлайн</span>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      Единый живой мир с реальными игроками, чатом в реальном времени, кланами, сохранением домов в БД Turso, эпическим PvP и рейдами чужих баз!
+                      Единый живой мир с реальными игроками, чатом в реальном времени, кланами, сохранением домов, эпическим PvP и рейдами чужих баз!
                     </p>
                   </div>
                 </div>
@@ -256,7 +251,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         {tab === 'leaderboard' && (
           <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
             <h2 className="mb-3 text-base font-extrabold text-amber-300">
-              🏆 Лучшие Воины и Рейдеры CMP (БД Turso)
+              🏆 Лучшие Воины и Рейдеры CMP
             </h2>
             {leaders.length === 0 ? (
               <div className="py-8 text-center text-sm text-slate-400">
