@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cmp-survival-online
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: URL
+        sync: false
+      - key: TOKEN
+        sync: false
