@@ -1,26 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Compass,
-  Gamepad2,
-  Globe,
-  HelpCircle,
-  Shield,
-  Sword,
-  Trophy,
-  Users,
-} from 'lucide-react';
+import { Compass, Gamepad2, Globe, HelpCircle, Trophy, Users } from 'lucide-react';
 import { SKIN_COLORS } from '../../shared/constants';
 import { InputMode, LeaderboardEntry } from '../../shared/types';
 import { PlayMode } from '../engine/gameClient';
 
 interface ServerStatus {
   onlineCount: number;
-  onlineNames: string[];
-  db?: {
-    mode: 'turso' | 'local';
-    connected: boolean;
-    providerLabel: string;
-  };
 }
 
 interface MainMenuProps {
@@ -52,7 +37,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           if (active) setStatus(data);
         }
       } catch {
-        // ignore offline preview
+        // ignore
       }
     };
     void loadStatus();
@@ -75,108 +60,96 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
   const inputLabel =
     detectedInput === 'gamepad'
-      ? '🎮 Автоопределён: Геймпад'
+      ? 'Геймпад'
       : detectedInput === 'touch'
-      ? '📱 Автоопределено: Сенсорное (Мобильное)'
-      : '⌨️ Автоопределено: Клавиатура + Мышь';
+      ? 'Сенсорное управление'
+      : 'Клавиатура и мышь';
 
   return (
-    <div className="relative h-screen w-full overflow-y-auto overscroll-contain touch-pan-y bg-[#070b14] px-4 py-6 text-slate-100 sm:py-10">
-      {/* Atmospheric Radial Background Glows */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-amber-500/15 blur-[120px]" />
-        <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-sky-500/15 blur-[120px]" />
-        <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto my-auto w-full max-w-4xl rounded-3xl border border-slate-800/90 bg-slate-950/85 p-5 shadow-2xl backdrop-blur-xl sm:p-8">
-        {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+    <div className="h-screen w-full overflow-y-auto overscroll-contain touch-pan-y bg-[#191c20] px-4 py-5 text-stone-100 sm:py-8">
+      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-[#343a42] bg-[#22262c] p-5 shadow-xl sm:p-7">
+        {/* Clean Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#323840] pb-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300">
-              <span>⚔️ 2D SURVIVAL ONLINE · РЕЙДЫ · ШАХТЫ · ЭЛИТРЫ</span>
-            </div>
-            <h1 className="mt-2 bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-stone-100 sm:text-4xl">
               CMP
             </h1>
-            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              Строй защищённые базы, спускайся в глубокие шахты, летай на Элитрах, сражайся со щитами и Тотемами Бессмертия!
+            <p className="mt-0.5 text-xs text-stone-400 sm:text-sm">
+              2D выживание онлайн — крафт, строительство, шахты, рейды и PvP
             </p>
           </div>
 
-          {/* Live Server Badges */}
-          <div className="flex flex-col items-end gap-1.5 text-xs">
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 font-bold text-emerald-300">
-              <Users className="h-4 w-4" />
-              <span>Игроков онлайн: {status ? status.onlineCount : '—'}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#3a424c] bg-[#1b1e23] px-3 py-1.5 font-semibold text-stone-200">
+              <Users className="h-3.5 w-3.5 text-[#6ea876]" />
+              <span>Онлайн: {status ? status.onlineCount : '—'}</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] text-amber-300">
-              <Gamepad2 className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#3a424c] bg-[#1b1e23] px-3 py-1.5 text-stone-300">
+              <Gamepad2 className="h-3.5 w-3.5 text-stone-400" />
               <span>{inputLabel}</span>
             </div>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mt-4 flex gap-2">
+        {/* Navigation */}
+        <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab('play')}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`rounded-lg px-4 py-2 text-xs font-bold transition sm:text-sm ${
               tab === 'play'
-                ? 'bg-amber-500 text-slate-950 shadow-lg'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#467a4d] text-white'
+                : 'bg-[#1b1e23] text-stone-300 hover:bg-[#2c313a]'
             }`}
           >
-            <Sword className="h-4 w-4" />
             Играть
           </button>
           <button
             type="button"
             onClick={() => setTab('leaderboard')}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition sm:text-sm ${
               tab === 'leaderboard'
-                ? 'bg-amber-500 text-slate-950 shadow-lg'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#467a4d] text-white'
+                : 'bg-[#1b1e23] text-stone-300 hover:bg-[#2c313a]'
             }`}
           >
-            <Trophy className="h-4 w-4" />
-            Лидеры Сервера
+            <Trophy className="h-3.5 w-3.5" />
+            Таблица лидеров
           </button>
           <button
             type="button"
             onClick={() => setTab('guide')}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition sm:text-sm ${
               tab === 'guide'
-                ? 'bg-amber-500 text-slate-950 shadow-lg'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#467a4d] text-white'
+                : 'bg-[#1b1e23] text-stone-300 hover:bg-[#2c313a]'
             }`}
           >
-            <HelpCircle className="h-4 w-4" />
-            Гайд и Управление
+            <HelpCircle className="h-3.5 w-3.5" />
+            Как играть
           </button>
         </div>
 
         {tab === 'play' && (
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* Character Setup */}
-            <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/65 p-5 md:col-span-5">
+            <div className="space-y-4 rounded-xl border border-[#323840] bg-[#1b1e23] p-4 md:col-span-5">
               <div>
-                <label className="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                  Никнейм Выжившего
+                <label className="mb-1 block text-xs font-semibold text-stone-300">
+                  Имя персонажа
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value.slice(0, 18))}
-                  placeholder="Введите ваш ник..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                  placeholder="Введите ник..."
+                  className="w-full rounded-lg border border-[#3d444f] bg-[#242930] px-3 py-2 text-sm font-semibold text-white placeholder-stone-500 focus:border-stone-400 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                  Облик Персонажа
+                <label className="mb-1.5 block text-xs font-semibold text-stone-300">
+                  Цвет персонажа
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {SKIN_COLORS.map((s) => (
@@ -184,18 +157,18 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       key={s.id}
                       type="button"
                       onClick={() => setSkin(s.id)}
-                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 transition ${
+                      className={`flex flex-col items-center gap-1 rounded-lg border p-2 transition ${
                         skin === s.id
-                          ? 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400'
-                          : 'border-slate-800 bg-slate-950/70 hover:border-slate-600'
+                          ? 'border-[#b5834e] bg-[#302b25]'
+                          : 'border-[#2f353d] bg-[#242830] hover:border-stone-500'
                       }`}
                     >
                       <span
-                        className="h-7 w-7 rounded-full border-2 border-white/80 shadow"
+                        className="h-6 w-6 rounded-full border border-white/60"
                         style={{ backgroundColor: s.body }}
                       />
-                      <span className="truncate text-[10px] font-bold text-slate-300">
-                        {s.name.split(' ')[0]}
+                      <span className="truncate text-[10px] font-medium text-stone-300">
+                        {s.name}
                       </span>
                     </button>
                   ))}
@@ -203,45 +176,39 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               </div>
             </div>
 
-            {/* Mode Launch Cards */}
-            <div className="flex flex-col justify-between gap-4 md:col-span-7">
-              {/* Online Multiplayer CTA */}
-              <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-br from-amber-500/15 via-slate-900 to-slate-900 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-lg font-black text-white">
-                      <Globe className="h-5 w-5 text-amber-400" />
-                      <span>Мультиплеер Онлайн</span>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      Единый живой мир с реальными игроками, чатом в реальном времени, кланами, сохранением домов, эпическим PvP и рейдами чужих баз!
-                    </p>
-                  </div>
+            {/* Game Modes */}
+            <div className="flex flex-col justify-between gap-3 md:col-span-7">
+              <div className="rounded-xl border border-[#3a4a3d] bg-[#1d241f] p-4">
+                <div className="flex items-center gap-2 text-base font-bold text-white">
+                  <Globe className="h-4 w-4 text-[#78ad7f]" />
+                  <span>Сетевая игра (Онлайн)</span>
                 </div>
+                <p className="mt-1 text-xs leading-relaxed text-stone-300">
+                  Общий сервер со всеми игроками, чатом в реальном времени, кланами, защитой построек и рейдами баз.
+                </p>
                 <button
                   type="button"
                   onClick={() => onStartGame('online', name.trim() || 'Выживший', skin)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-base font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.99]"
+                  className="mt-3 w-full rounded-lg bg-[#467a4d] py-3 text-sm font-bold text-white transition hover:bg-[#528c5a] active:scale-[0.99]"
                 >
-                  <span>🌐 ИГРАТЬ ОНЛАЙН</span>
+                  Играть онлайн
                 </button>
               </div>
 
-              {/* Singleplayer Mode CTA */}
-              <div className="rounded-2xl border border-sky-500/35 bg-gradient-to-br from-sky-500/10 via-slate-900 to-slate-900 p-5">
-                <div className="flex items-center gap-2 text-base font-extrabold text-white">
-                  <Compass className="h-5 w-5 text-sky-400" />
-                  <span>Одиночный Режим (Обучение и Выживание)</span>
+              <div className="rounded-xl border border-[#343a42] bg-[#1b1e23] p-4">
+                <div className="flex items-center gap-2 text-base font-bold text-white">
+                  <Compass className="h-4 w-4 text-[#c9955d]" />
+                  <span>Одиночный режим</span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                  Локальный мир без задержки: познакомьтесь с крафтами, спуститесь в Шахты, испытайте Элитры с фейерверками, Тотем Бессмертия против ботов-дуэлянтов и зарейдите 3 крепости мародёров!
+                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                  Спокойное выживание для знакомства с игрой: добыча ресурсов, крафт, строительство, шахты и сундук со снаряжением у спавна.
                 </p>
                 <button
                   type="button"
                   onClick={() => onStartGame('singleplayer', name.trim() || 'Выживший', skin)}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-400/60 bg-sky-500/20 py-2.5 text-sm font-extrabold text-sky-200 transition hover:bg-sky-500 hover:text-slate-950"
+                  className="mt-3 w-full rounded-lg border border-[#4c5563] bg-[#2a3038] py-2.5 text-sm font-bold text-stone-100 transition hover:bg-[#353c46]"
                 >
-                  <span>🧭 ЗАПУСТИТЬ ОДИНОЧНЫЙ РЕЖИМ</span>
+                  Запустить одиночный режим
                 </button>
               </div>
             </div>
@@ -249,41 +216,35 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         )}
 
         {tab === 'leaderboard' && (
-          <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <h2 className="mb-3 text-base font-extrabold text-amber-300">
-              🏆 Лучшие Воины и Рейдеры CMP
-            </h2>
+          <div className="mt-5 rounded-xl border border-[#323840] bg-[#1b1e23] p-4">
+            <h2 className="mb-3 text-sm font-bold text-stone-200">Таблица лидеров</h2>
             {leaders.length === 0 ? (
-              <div className="py-8 text-center text-sm text-slate-400">
-                Станьте первым легендой сервера — зайдите в онлайн-режим!
+              <div className="py-6 text-center text-xs text-stone-400">
+                Пока нет записей. Зайдите в онлайн-режим первым!
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="border-b border-slate-800 text-slate-400">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#2e343d] text-stone-400">
                     <tr>
                       <th className="py-2 pr-3">#</th>
                       <th className="py-2 pr-3">Игрок</th>
-                      <th className="py-2 pr-3">Побед в PvP</th>
-                      <th className="py-2 pr-3">Успешных Рейдов</th>
-                      <th className="py-2">Время в мире</th>
+                      <th className="py-2 pr-3">Побед</th>
+                      <th className="py-2 pr-3">Рейдов</th>
+                      <th className="py-2">Время</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {leaders.map((l, idx) => (
-                      <tr key={idx} className="text-slate-200">
-                        <td className="py-2 pr-3 font-bold text-amber-400">{idx + 1}</td>
-                        <td className="py-2 pr-3 font-bold">
-                          {l.clanTag && (
-                            <span className="mr-1 text-sky-400">[{l.clanTag}]</span>
-                          )}
+                  <tbody className="divide-y divide-[#282d35]">
+                    {leaders.slice(0, 10).map((l, idx) => (
+                      <tr key={idx} className="text-stone-200">
+                        <td className="py-2 pr-3 font-bold text-stone-400">{idx + 1}</td>
+                        <td className="py-2 pr-3 font-semibold">
+                          {l.clanTag && <span className="mr-1 text-[#d4b483]">[{l.clanTag}]</span>}
                           {l.name}
                         </td>
-                        <td className="py-2 pr-3 font-semibold text-rose-400">⚔️ {l.kills}</td>
-                        <td className="py-2 pr-3 font-semibold text-orange-300">
-                          💣 {l.raidsCompleted}
-                        </td>
-                        <td className="py-2 text-slate-400">
+                        <td className="py-2 pr-3">{l.kills}</td>
+                        <td className="py-2 pr-3">{l.raidsCompleted}</td>
+                        <td className="py-2 text-stone-400">
                           {Math.max(1, Math.round(l.playSeconds / 60))} мин.
                         </td>
                       </tr>
@@ -296,78 +257,33 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         )}
 
         {tab === 'guide' && (
-          <div className="mt-6 grid grid-cols-1 gap-4 text-xs leading-relaxed text-slate-300 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-amber-300">
-                <Gamepad2 className="h-4 w-4" /> Управление (Автоопределение)
-              </h3>
-              <ul className="space-y-1.5">
-                <li>
-                  <b>ПК:</b> <kbd className="rounded bg-slate-800 px-1">WASD</kbd> движение,{' '}
-                  <b>ЛКМ</b> удар/стройка, <b>ПКМ</b> блок щитом,{' '}
-                  <kbd className="rounded bg-slate-800 px-1">Пробел</kbd> рывок / полёт на Элитрах,{' '}
-                  <kbd className="rounded bg-slate-800 px-1">E</kbd> двери/сундуки/шахта,{' '}
-                  <kbd className="rounded bg-slate-800 px-1">F</kbd> смена левой руки,{' '}
-                  <kbd className="rounded bg-slate-800 px-1">Tab</kbd> крафт.
-                </li>
-                <li>
-                  <b>Геймпад:</b> Левый стик — ход, Правый стик — прицел, <b>RT</b> — атака,{' '}
-                  <b>LT</b> — щит, <b>A</b> — Элитры/рывок, <b>X</b> — действие, <b>Y</b> — крафт,{' '}
-                  <b>D-Pad Up</b> — левая рука + вибрация!
-                </li>
-                <li>
-                  <b>Мобильное:</b> Автоматически включает два джойстика и кнопки Щита, Элитр и Действия!
-                </li>
-              </ul>
+          <div className="mt-5 grid grid-cols-1 gap-3 text-xs leading-relaxed text-stone-300 sm:grid-cols-2">
+            <div className="rounded-xl border border-[#323840] bg-[#1b1e23] p-3.5">
+              <h3 className="mb-1.5 font-bold text-white">Управление</h3>
+              <p>
+                <b>ПК:</b> WASD — ходьба, ЛКМ — удар/стройка, ПКМ — щит, Пробел — рывок или Элитры, E — действие, F — левая рука, Tab — крафт.
+              </p>
+              <p className="mt-1">
+                <b>Геймпад и Телефон:</b> определяются и переключаются автоматически.
+              </p>
             </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-rose-300">
-                <Shield className="h-4 w-4" /> Защита Домов и Рейды
-              </h3>
-              <ul className="space-y-1.5">
-                <li>
-                  <b>Тотем Привата:</b> Защищает ваш дом от поломки кирками и топорами! Чужаки не могут ломать стены вручную и открывать ваши двери/сундуки.
-                </li>
-                <li>
-                  <b>Рейды:</b> Для штурма чужого дома скрафтите <b>Огненные бомбы</b> (против дерева),{' '}
-                  <b>Связки динамита</b>, <b>C4</b> или <b>Ракетницу</b>! Взрыв включает <b>Рейд-Блок (60с)</b>, не давая врагу мгновенно застроиться.
-                </li>
-                <li>
-                  <b>Крыши:</b> Накройте дом крышей, чтобы враги на Элитрах не залетели внутрь без взрыва!
-                </li>
-              </ul>
+            <div className="rounded-xl border border-[#323840] bg-[#1b1e23] p-3.5">
+              <h3 className="mb-1.5 font-bold text-white">Приват и Рейды</h3>
+              <p>
+                Поставьте <b>Тотем Привата</b>, чтобы никто не мог ломать ваши стены киркой. Рейдить чужие дома можно только взрывчаткой (Огненные бомбы, Динамит, C4, Ракеты).
+              </p>
             </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <h3 className="mb-2 text-sm font-extrabold text-yellow-300">
-                🗿 Эпическое PvP: Щиты, Тотемы и Элитры
-              </h3>
-              <ul className="space-y-1.5">
-                <li>
-                  <b>Щиты и Парирование:</b> Блокируют удары и стрелы спереди. Идеальный блок в момент удара оглушает врага! Внимание: <b>Боевые Молоты и Топоры</b> пробивают щит на 3.5 сек!
-                </li>
-                <li>
-                  <b>Тотем Бессмертия:</b> Положите в левую руку <kbd className="rounded bg-slate-800 px-1">F</kbd>. При смертельном уроне спасает жизнь, даёт Золотые Сердца поглощения и Регенерацию!
-                </li>
-                <li>
-                  <b>Элитры + Фейерверк:</b> Наденьте Элитры, нажмите Пробел (или встаньте на Небесный Шпиль) и ускоряйтесь реактивными фейерверками!
-                </li>
-              </ul>
+            <div className="rounded-xl border border-[#323840] bg-[#1b1e23] p-3.5">
+              <h3 className="mb-1.5 font-bold text-white">Щиты, Тотемы и Элитры</h3>
+              <p>
+                Боевые молоты и топоры пробивают блок щита. <b>Тотем Бессмертия</b> в левой руке [F] спасает от гибели. <b>Элитры</b> позволяют летать с ускорением фейерверками.
+              </p>
             </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-              <h3 className="mb-2 text-sm font-extrabold text-sky-300">
-                ⛏️ Шахты, Структуры и Боссы
-              </h3>
-              <ul className="space-y-1.5">
-                <li>
-                  Найдите на карте <b>Спуски в Шахту (⛏️)</b> и нажмите Действие, чтобы попасть в подземный мир с залежами железа, серы, золота, алмазов и обсидиана!
-                </li>
-                <li>
-                  В центре подземных шахт обитает босс <b>Хранитель Глубин</b>, охраняющий древнюю сокровищницу с Тотемами Бессмертия и Ядрами Глубин.
-                </li>
-              </ul>
+            <div className="rounded-xl border border-[#323840] bg-[#1b1e23] p-3.5">
+              <h3 className="mb-1.5 font-bold text-white">Шахты</h3>
+              <p>
+                Ищите на карте входы в шахту (⛏️) — под землёй находятся залежи железа, серы для взрывчатки, золота, алмазов и обсидиана.
+              </p>
             </div>
           </div>
         )}

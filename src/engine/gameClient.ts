@@ -14,7 +14,7 @@ export interface ClientListeners {
   onPingUpdated?: (ms: number) => void;
 }
 
-const SP_SAVE_KEY = 'cmp_singleplayer_save_v1';
+const SP_SAVE_KEY = 'cmp_singleplayer_save_v2';
 const PLAYER_AUTH_KEY = 'cmp_online_identity_v1';
 
 export class GameClient {
@@ -106,8 +106,8 @@ export class GameClient {
     this.localWorld.pushChat(
       'system',
       'system',
-      'Обучение',
-      '🧭 Одиночный режим запущен! Рядом со спавном открыт Сундук Арсенала, шахты и 3 базы рейдеров для штурма!'
+      'Мир',
+      'Одиночный режим запущен. Добывайте ресурсы, стройте дом и изучайте шахты.'
     );
 
     this.listeners.onConnectionChanged?.('connected', 'singleplayer');

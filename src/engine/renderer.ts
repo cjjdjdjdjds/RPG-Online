@@ -258,7 +258,7 @@ export class GameRenderer {
     ctx.scale(dpr, dpr);
 
     // Background clear
-    ctx.fillStyle = self.layer === LAYER_MINES ? '#090b10' : '#0f172a';
+    ctx.fillStyle = self.layer === LAYER_MINES ? '#1e1d1c' : '#2d3b2b';
     ctx.fillRect(0, 0, width, height);
 
     ctx.save();
@@ -491,12 +491,12 @@ export class GameRenderer {
     const endGy = Math.min(WORLD_SIZE / TILE_SIZE - 1, Math.ceil(maxY / TILE_SIZE));
 
     const palette: Record<string, [string, string]> = {
-      meadow: ['#1f4d2e', '#245835'],
-      forest: ['#163b24', '#1b452b'],
-      quarry: ['#3b3632', '#443e39'],
-      snow: ['#cbd5e1', '#dce4ee'],
-      ashlands: ['#231b24', '#2c212d'],
-      cavern: ['#141821', '#181d28'],
+      meadow: ['#4a7342', '#456c3d'],
+      forest: ['#375933', '#33532f'],
+      quarry: ['#6d665d', '#655e56'],
+      snow: ['#d6dde3', '#ccd4db'],
+      ashlands: ['#433d3f', '#3c3638'],
+      cavern: ['#2d2b29', '#272523'],
     };
 
     for (let gx = startGx; gx <= endGx; gx++) {
@@ -508,24 +508,20 @@ export class GameRenderer {
         ctx.fillStyle = (gx + gy) % 2 === 0 ? colors[0] : colors[1];
         ctx.fillRect(wx, wy, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
 
-        // Subtle deterministic ground detail
+        // Subtle natural ground detail
         const h = ((gx * 73856093) ^ (gy * 19349663)) >>> 0;
-        if (h % 7 === 0) {
+        if (h % 8 === 0) {
           ctx.fillStyle =
-            biome === 'ashlands'
-              ? 'rgba(249, 115, 22, 0.25)'
-              : biome === 'cavern'
-              ? 'rgba(56, 189, 248, 0.14)'
-              : biome === 'snow'
-              ? 'rgba(255, 255, 255, 0.5)'
-              : 'rgba(255, 255, 255, 0.06)';
+            biome === 'snow'
+              ? 'rgba(255, 255, 255, 0.35)'
+              : 'rgba(0, 0, 0, 0.08)';
           ctx.fillRect(wx + (h % 32) + 6, wy + ((h >> 4) % 32) + 6, 4, 4);
         }
       }
     }
 
     // World Border
-    ctx.strokeStyle = '#ef4444';
+    ctx.strokeStyle = '#8b3a3a';
     ctx.lineWidth = 6;
     ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
   }
@@ -578,39 +574,38 @@ export class GameRenderer {
     }
 
     if (s.type === 'sky_tower' || s.type === 'launch_pad') {
-      const pulse = (Math.sin(performance.now() * 0.005) + 1) * 0.5;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+      ctx.fillStyle = '#5c6670';
       ctx.beginPath();
-      ctx.arc(s.x, s.y, 20 + pulse * 5, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, 20, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#cfd8df';
+      ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.font = '18px sans-serif';
+      ctx.font = '16px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('🌀', s.x, s.y);
+      ctx.fillText('🪽', s.x, s.y);
       if (s.type === 'sky_tower') {
         ctx.font = 'bold 10px sans-serif';
-        ctx.fillStyle = '#bae6fd';
-        ctx.fillText('ВЗЛЁТ ЭЛИТР', s.x, top - 5);
+        ctx.fillStyle = '#f3f4f6';
+        ctx.fillText('ТРАМПЛИН', s.x, top - 5);
       }
       ctx.restore();
       return;
     }
 
     if (s.type === 'ancient_shrine') {
-      ctx.fillStyle = '#1e293b';
+      ctx.fillStyle = '#525860';
       ctx.beginPath();
-      ctx.arc(s.x, s.y, 23, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, 22, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#d6c7a9';
+      ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.font = '22px sans-serif';
+      ctx.font = '18px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('💠', s.x, s.y);
+      ctx.fillText('🏛️', s.x, s.y);
       ctx.restore();
       return;
     }
@@ -1136,16 +1131,16 @@ export class GameRenderer {
     let darkness = 0;
 
     if (self.layer === LAYER_MINES) {
-      darkness = 0.68;
+      darkness = 0.44;
     } else {
-      // Smooth day-night curve: 0.0..0.52 bright day, 0.6..0.9 night
+      // Gentle day-night curve: readable even at night
       const t = snapshot.worldTime;
-      if (t > 0.5 && t <= 0.65) {
-        darkness = ((t - 0.5) / 0.15) * 0.56;
+      if (t > 0.52 && t <= 0.65) {
+        darkness = ((t - 0.52) / 0.13) * 0.36;
       } else if (t > 0.65 && t <= 0.88) {
-        darkness = 0.56;
+        darkness = 0.36;
       } else if (t > 0.88) {
-        darkness = (1 - (t - 0.88) / 0.12) * 0.56;
+        darkness = (1 - (t - 0.88) / 0.12) * 0.36;
       }
     }
 

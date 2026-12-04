@@ -112,7 +112,7 @@ export class GameWorld {
     this.staticLandmarks = initial.landmarks;
 
     if (this.isSingleplayer) {
-      // Spawn a Training Chest near sanctuary so solo players can optionally test endgame PvP/Elytra/Raid items immediately OR play normally
+      // Spawn a starter supply chest near sanctuary for learning mechanics calmly
       const demoChest: StructureEntity = {
         id: 'sp_arsenal_chest',
         type: 'chest',
@@ -124,7 +124,7 @@ export class GameWorld {
         hp: 99999,
         maxHp: 99999,
         ownerId: 'world',
-        ownerName: 'Арсенал Новичка (Одиночный режим)',
+        ownerName: 'Сундук Снаряжения',
         indestructible: true,
         chestSlots: [
           { itemId: 'elytra', count: 1 },
@@ -141,27 +141,7 @@ export class GameWorld {
         ],
       };
       this.addStructureInternal(demoChest, false);
-
-      // Spawn 3 roaming AI Duelist Bots in Singleplayer so PvP mechanics (Shields, Totem pops, Swords/Bows) can be tested live!
-      this.spawnPracticeBot('sp_bot_1', 'Рейдер Ворон [БОТ]', 'crimson', 2080, 2720);
-      this.spawnPracticeBot('sp_bot_2', 'Охотница Рысь [БОТ]', 'emerald', 2780, 2120);
-      this.spawnPracticeBot('sp_bot_3', 'Чемпион Арены [БОТ]', 'violet', 1950, 1980);
     }
-  }
-
-  private spawnPracticeBot(id: string, name: string, skin: string, x: number, y: number) {
-    const bot = this.createDefaultPlayer(id, name, skin);
-    bot.isBot = true;
-    bot.x = x;
-    bot.y = y;
-    bot.inventory[0] = { itemId: 'iron_sword', count: 1 };
-    bot.inventory[1] = { itemId: 'hunting_bow', count: 1 };
-    bot.inventory[2] = { itemId: 'arrow', count: 64 };
-    bot.equipment.offhand = { itemId: 'totem_undying', count: 1 };
-    bot.equipment.helmet = { itemId: 'iron_helmet', count: 1 };
-    bot.equipment.armor = { itemId: 'leather_armor', count: 1 };
-    bot.equipment.elytra = { itemId: 'elytra', count: 1 };
-    this.players.set(id, bot);
   }
 
   public createDefaultPlayer(id: string, name: string, skin = 'amber'): PlayerEntity {
@@ -375,11 +355,6 @@ export class GameWorld {
       }
     }
 
-    // Update AI Practice Bots if Singleplayer
-    if (this.isSingleplayer) {
-      this.updatePracticeBots(dt);
-    }
-
     // Update Players
     for (const p of this.players.values()) {
       this.updatePlayer(p, dt);
@@ -399,55 +374,6 @@ export class GameWorld {
 
     // Update Dropped Loot & Auto-pickup
     this.updateLoots(dt);
-  }
-
-  private updatePracticeBots(dt: number) {
-    const humanPlayers = Array.from(this.players.values()).filter((p) => !p.isBot && p.layer === LAYER_OVERWORLD);
-    for (const bot of this.players.values()) {
-      if (!bot.isBot) continue;
-      let target: PlayerEntity | null = null;
-      let bestDist = 340;
-      for (const h of humanPlayers) {
-        const d = Math.hypot(h.x - bot.x, h.y - bot.y);
-        if (d < bestDist) {
-          bestDist = d;
-          target = h;
-        }
-      }
-
-      if (target) {
-        const dx = target.x - bot.x;
-        const dy = target.y - bot.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const angle = Math.atan2(dy, dx);
-        const wantShield = bot.hp < 55 && Math.sin(this.simTime * 2.5) > 0.2;
-        const useBow = dist > 165 && dist < 320;
-        const activeSlot = useBow ? 1 : 0;
-        const moveScale = dist > 72 ? 0.85 : -0.35;
-        const strafe = Math.sin(this.simTime * 1.8 + bot.x * 0.01) * 0.45;
-        this.setPlayerInput(bot.id, {
-          moveX: (dx / dist) * moveScale - (dy / dist) * strafe,
-          moveY: (dy / dist) * moveScale + (dx / dist) * strafe,
-          angle,
-          attack: !wantShield && (dist < 86 || useBow),
-          secondary: wantShield,
-          sprint: false,
-          activeSlot,
-        });
-      } else {
-        // Gentle patrol
-        const patrolAngle = this.simTime * 0.4 + bot.id.length;
-        this.setPlayerInput(bot.id, {
-          moveX: Math.cos(patrolAngle) * 0.3,
-          moveY: Math.sin(patrolAngle) * 0.3,
-          angle: patrolAngle,
-          attack: false,
-          secondary: false,
-          sprint: false,
-          activeSlot: 0,
-        });
-      }
-    }
   }
 
   private updatePlayer(p: PlayerEntity, dt: number) {
@@ -2050,27 +1976,47 @@ export class GameWorld {
 
       if (m.attackCooldown > 0) m.attackCooldown -= dt;
 
-      const aggroRange = m.isBoss ? 360 : isNight ? 280 : 220;
-      let target: PlayerEntity | null = null;
-      let bestDist = aggroRange;
+      const aggroRange = m.isBoss
+        ? 300
+        : m.kind.startsWith('bandit')
+        ? 135
+        : m.kind === 'boar'
+        ? 0 // Boars are peaceful unless provoked!
+        : isNight
+        ? 190
+        : 155;
+      const maxLeash = m.kind.startsWith('bandit') ? 200 : 380;
 
-      for (const p of this.players.values()) {
-        if (p.layer !== m.layer || p.isBot || p.altitude > 0.35) continue;
-        const d = Math.hypot(p.x - m.x, p.y - m.y);
-        if (d < bestDist) {
-          bestDist = d;
-          target = p;
+      let target: PlayerEntity | null = null;
+      if (m.targetId) {
+        const provoked = this.players.get(m.targetId);
+        if (provoked && provoked.layer === m.layer && Math.hypot(provoked.x - m.x, provoked.y - m.y) < 260) {
+          target = provoked;
+        } else {
+          m.targetId = null;
         }
       }
 
-      if (!target || Math.hypot(m.x - m.homeX, m.y - m.homeY) > 540) {
-        // Return home
+      if (!target && aggroRange > 0) {
+        let bestDist = aggroRange;
+        for (const p of this.players.values()) {
+          if (p.layer !== m.layer || p.isBot || p.altitude > 0.35) continue;
+          const d = Math.hypot(p.x - m.x, p.y - m.y);
+          if (d < bestDist) {
+            bestDist = d;
+            target = p;
+          }
+        }
+      }
+
+      if (!target || Math.hypot(m.x - m.homeX, m.y - m.homeY) > maxLeash) {
+        m.targetId = null;
         const hx = m.homeX - m.x;
         const hy = m.homeY - m.y;
         const hd = Math.hypot(hx, hy);
         if (hd > 18) {
           m.angle = Math.atan2(hy, hx);
-          this.moveCircleWithCollisions(m, (hx / hd) * 95 * dt, (hy / hd) * 95 * dt, m.radius);
+          this.moveCircleWithCollisions(m, (hx / hd) * 75 * dt, (hy / hd) * 75 * dt, m.radius);
         }
         continue;
       }
@@ -2082,10 +2028,10 @@ export class GameWorld {
 
       if (m.kind === 'skeleton_archer') {
         if (dist > 165) {
-          this.moveCircleWithCollisions(m, (dx / dist) * 125 * dt, (dy / dist) * 125 * dt, m.radius);
+          this.moveCircleWithCollisions(m, (dx / dist) * 85 * dt, (dy / dist) * 85 * dt, m.radius);
         }
-        if (dist < 300 && m.attackCooldown <= 0) {
-          m.attackCooldown = 1.65;
+        if (dist < 260 && m.attackCooldown <= 0) {
+          m.attackCooldown = 2.1;
           const id = nextUid('mprj');
           this.projectiles.set(id, {
             id,
@@ -2095,10 +2041,10 @@ export class GameWorld {
             kind: 'arrow',
             x: m.x + Math.cos(m.angle) * 18,
             y: m.y + Math.sin(m.angle) * 18,
-            vx: Math.cos(m.angle) * 480,
-            vy: Math.sin(m.angle) * 480,
+            vx: Math.cos(m.angle) * 380,
+            vy: Math.sin(m.angle) * 380,
             angle: m.angle,
-            damage: 16,
+            damage: 12,
             raidDamage: 0,
             ttl: 0.85,
           });
@@ -2106,21 +2052,21 @@ export class GameWorld {
         continue;
       }
 
-      const speed = m.isBoss ? 148 : m.kind === 'boar' ? 130 : 158;
+      const speed = m.isBoss ? 105 : m.kind === 'boar' ? 88 : 102;
       if (dist > m.radius + PLAYER_RADIUS + 4) {
         this.moveCircleWithCollisions(m, (dx / dist) * speed * dt, (dy / dist) * speed * dt, m.radius);
       }
 
       if (dist <= m.radius + PLAYER_RADIUS + 18 && m.attackCooldown <= 0) {
-        m.attackCooldown = m.isBoss ? 1.15 : 0.95;
+        m.attackCooldown = m.isBoss ? 1.45 : 1.3;
         const mobDmg =
           m.kind === 'deep_warden'
-            ? 36
+            ? 28
             : m.kind === 'bandit_captain'
-            ? 24
+            ? 18
             : m.kind === 'frost_wolf'
-            ? 20
-            : 14;
+            ? 15
+            : 10;
         const incomingAngle = Math.atan2(m.y - target.y, m.x - target.x);
         this.resolvePlayerHit(null, target, mobDmg, m.kind === 'deep_warden', 0, incomingAngle);
       }
@@ -2129,6 +2075,7 @@ export class GameWorld {
 
   private damageMob(m: MobEntity, dmg: number, attacker: PlayerEntity | null) {
     m.hp -= dmg;
+    if (attacker) m.targetId = attacker.id;
     this.emitFX({
       layer: m.layer,
       kind: 'hit',

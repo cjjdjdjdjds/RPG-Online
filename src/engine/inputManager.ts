@@ -263,7 +263,7 @@ export class InputManager {
         angle: this.aimAngle,
         attack: this.touchAttackHeld,
         secondary: this.touchShieldHeld,
-        sprint: this.touchSprintHeld || Math.hypot(this.touchMoveX, this.touchMoveY) > 0.88,
+        sprint: this.touchSprintHeld,
         activeSlot: this.activeSlot,
       };
     }

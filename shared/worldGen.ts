@@ -444,24 +444,23 @@ export function generateInitialWorld(seed = 202612): GeneratedWorldData {
     resources.push(createResourceNode(`res_mine_${++resCounter}`, kind, LAYER_MINES, x, y));
   }
 
-  // 8. Wildlife & Dungeon Monsters
+  // 8. Wildlife & Dungeon Monsters (far away from central spawn sanctuary!)
   let mobCounter = 0;
-  for (let i = 0; i < 38; i++) {
-    const x = 220 + rng() * (WORLD_SIZE - 440);
-    const y = 220 + rng() * (WORLD_SIZE - 440);
-    if (Math.hypot(x - 2424, y - 2424) < 520) continue;
+  for (let i = 0; i < 24; i++) {
+    const x = 260 + rng() * (WORLD_SIZE - 520);
+    const y = 260 + rng() * (WORLD_SIZE - 520);
+    if (Math.hypot(x - 2424, y - 2424) < 1150) continue;
     const biome = getBiomeAt(x, y, LAYER_OVERWORLD, seed);
     let kind: MobEntity['kind'] = 'boar';
     if (biome === 'snow') kind = 'frost_wolf';
-    else if (biome === 'forest' && rng() > 0.5) kind = 'wolf';
-    else if (biome === 'ashlands') kind = 'bandit_raider';
+    else if (biome === 'forest' && rng() > 0.65) kind = 'wolf';
 
     mobs.push(createMobEntity(`mob_ow_${++mobCounter}`, kind, LAYER_OVERWORLD, x, y));
   }
 
-  for (let i = 0; i < 32; i++) {
-    const x = 240 + rng() * (WORLD_SIZE - 480);
-    const y = 240 + rng() * (WORLD_SIZE - 480);
+  for (let i = 0; i < 22; i++) {
+    const x = 260 + rng() * (WORLD_SIZE - 520);
+    const y = 260 + rng() * (WORLD_SIZE - 520);
     const kind: MobEntity['kind'] = rng() > 0.45 ? 'cave_spider' : 'skeleton_archer';
     mobs.push(createMobEntity(`mob_mine_${++mobCounter}`, kind, LAYER_MINES, x, y));
   }
